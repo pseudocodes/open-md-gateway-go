@@ -1,0 +1,60 @@
+{
+  "_comment": "开发环境配置 - 用于本地开发和调试",
+  "_description": "使用 SimNow 测试环境，启用详细日志，较短的健康检查间隔",
+  
+  "websocket_port": 7799,
+  "redis_host": "127.0.0.1",
+  "redis_port": 6379,
+  "load_balance_strategy": "round_robin",
+  "health_check_interval": 10,
+  "maintenance_interval": 30,
+  "max_retry_count": 3,
+  "auto_failover": true,
+  
+  "_log_config": {
+    "_comment": "日志配置（在代码中实现）",
+    "level": "debug",
+    "format": "console",
+    "output": "stdout"
+  },
+  
+  "connections": [
+    {
+      "_comment": "SimNow 电信线路 - 主要测试连接",
+      "connection_id": "simnow_telecom_dev",
+      "front_addr": "tcp://180.168.146.187:10131",
+      "broker_id": "9999",
+      "max_subscriptions": 100,
+      "priority": 1,
+      "enabled": true
+    },
+    {
+      "_comment": "SimNow 移动线路 - 备用测试连接",
+      "connection_id": "simnow_mobile_dev",
+      "front_addr": "tcp://218.202.237.33:10131",
+      "broker_id": "9999",
+      "max_subscriptions": 100,
+      "priority": 2,
+      "enabled": false
+    }
+  ],
+  
+  "_notes": [
+    "开发环境配置说明：",
+    "1. 使用 SimNow 测试环境，无需真实期货账户",
+    "2. 健康检查间隔设置为 10 秒，便于快速发现问题",
+    "3. 默认只启用一个连接，减少资源占用",
+    "4. 订阅数限制为 100，适合开发测试",
+    "5. 使用本地 Redis (127.0.0.1:6379)",
+    "6. 负载均衡策略使用简单的轮询",
+    "",
+    "启动命令：",
+    "./bin/qactpmdgateway --config config/dev_config.json",
+    "",
+    "测试连接：",
+    "wscat -c ws://localhost:7799",
+    "",
+    "查看健康状态：",
+    "curl http://localhost:7799/health"
+  ]
+}

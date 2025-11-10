@@ -1,0 +1,92 @@
+{
+  "_comment": "测试环境配置 - 用于集成测试和性能测试",
+  "_description": "使用多个 SimNow 连接模拟生产环境，测试负载均衡和故障转移",
+  
+  "websocket_port": 7799,
+  "redis_host": "127.0.0.1",
+  "redis_port": 6379,
+  "load_balance_strategy": "connection_quality",
+  "health_check_interval": 20,
+  "maintenance_interval": 60,
+  "max_retry_count": 3,
+  "auto_failover": true,
+  
+  "_log_config": {
+    "_comment": "日志配置（在代码中实现）",
+    "level": "info",
+    "format": "json",
+    "output": "file"
+  },
+  
+  "connections": [
+    {
+      "_comment": "SimNow 7x24 测试环境",
+      "connection_id": "simnow_7x24",
+      "front_addr": "tcp://182.254.243.31:40011",
+      "broker_id": "9999",
+      "max_subscriptions": 300,
+      "priority": 5,
+      "enabled": true
+    }
+  ],
+  
+  "_test_scenarios": {
+    "_comment": "测试场景说明",
+    "load_test": {
+      "description": "负载测试 - 1000 并发连接",
+      "concurrent_connections": 1000,
+      "subscriptions_per_connection": 10,
+      "duration": "1h"
+    },
+    "failover_test": {
+      "description": "故障转移测试 - 模拟连接失败",
+      "steps": [
+        "1. 启动所有连接",
+        "2. 订阅 500 个合约",
+        "3. 禁用 simnow_telecom_01",
+        "4. 验证订阅自动迁移到其他连接",
+        "5. 重新启用 simnow_telecom_01",
+        "6. 验证负载重新平衡"
+      ]
+    },
+    "stress_test": {
+      "description": "压力测试 - 高频行情数据",
+      "market_data_rate": "10000 msg/s",
+      "duration": "24h",
+      "expected_p99_latency": "<5ms"
+    }
+  },
+  
+  "_notes": [
+    "测试环境配置说明：",
+    "1. 使用多个 SimNow 连接模拟生产环境",
+    "2. 启用 4 个连接用于负载均衡测试",
+    "3. 健康检查间隔 20 秒，平衡性能和及时性",
+    "4. 每个连接支持 300 个订阅",
+    "5. 使用连接质量负载均衡策略",
+    "6. 启用自动故障转移",
+    "",
+    "测试命令：",
+    "# 启动服务",
+    "./bin/qactpmdgateway --config config/test_config.json",
+    "",
+    "# 运行单元测试",
+    "make test",
+    "",
+    "# 运行负载测试",
+    "./tests/load_test.sh 1000",
+    "",
+    "# 运行稳定性测试",
+    "./tests/stability_test.sh 24h",
+    "",
+    "# 查看统计信息",
+    "curl http://localhost:7799/health | jq .",
+    "",
+    "性能指标：",
+    "- 延迟 (p99): <5ms",
+    "- 吞吐量: 10,000+ msg/s",
+    "- 并发连接: 1,000+",
+    "- 内存使用: <500MB",
+    "- CPU 使用: <80%"
+  ]
+}

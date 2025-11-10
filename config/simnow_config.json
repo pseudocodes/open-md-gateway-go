@@ -1,0 +1,36 @@
+{
+  "websocket_port": 7799,
+  "redis_host": "127.0.0.1",
+  "redis_port": 6379,
+  "load_balance_strategy": "connection_quality",
+  "health_check_interval": 30,
+  "maintenance_interval": 60,
+  "max_retry_count": 3,
+  "auto_failover": true,
+  "connections": [
+    {
+      "connection_id": "simnow_1",
+      "front_addr": "tcp://182.254.243.31:30011",
+      "broker_id": "9999",
+      "max_subscriptions": 500,
+      "priority": 1,
+      "enabled": true
+    },
+    {
+      "connection_id": "simnow_2",
+      "front_addr": "tcp://182.254.243.31:30012",
+      "broker_id": "9999",
+      "max_subscriptions": 500,
+      "priority": 2,
+      "enabled": true
+    },
+    {
+      "connection_id": "simnow_3",
+      "front_addr": "tcp://182.254.243.31:30013",
+      "broker_id": "9999",
+      "max_subscriptions": 500,
+      "priority": 2,
+      "enabled": true
+    }
+  ]
+}
